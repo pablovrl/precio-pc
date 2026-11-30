@@ -10,7 +10,7 @@
 
   <div class="grid items-start gap-6 min-[56rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)]">
     <app-card
-      class="h-[min(48rem,85dvh)] grid-rows-[auto_auto_minmax(0,1fr)]"
+      class="h-[min(38.4rem,68dvh)] grid-rows-[auto_auto_minmax(0,1fr)]"
       aria-labelledby="form-title"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -55,7 +55,6 @@
         [formGroup]="form"
         (ngSubmit)="submit()"
         [attr.aria-busy]="busy()"
-        aria-describedby="quote-notice"
         novalidate
       >
         <div
@@ -173,25 +172,9 @@
                   @let category = categoryFor(component.controls.type.value);
                   @let rowId = 'component-' + index;
                   <div
-                    class="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] items-start gap-x-3 gap-y-2 border-b border-black/15 last:border-0"
+                    class="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem_2rem] items-start gap-x-2 gap-y-2 border-b border-black/15 last:border-0"
                     [formGroupName]="index"
                   >
-                    <div class="col-span-2 flex items-center gap-3">
-                      <span class="min-w-0 flex-1 truncate text-sm">
-                        {{ component.controls.search.value || 'Nuevo componente' }}
-                      </span>
-                      <button
-                        type="button"
-                        class="shrink-0 rounded p-2 text-sm underline focus-visible:outline-2 focus-visible:outline-black"
-                        [attr.aria-label]="
-                          'Quitar ' + category.label + ', componente ' + (index + 1)
-                        "
-                        (click)="removeComponent(index)"
-                        [disabled]="busy()"
-                      >
-                        <svg lucideTrash2 [size]="18"></svg>
-                      </button>
-                    </div>
                     <div class="grid min-w-0 gap-2">
                       <label class="text-sm" [for]="rowId + '-search'"
                         >Modelo o características</label
@@ -227,7 +210,17 @@
                         [describedBy]="rowId + '-quantity-error'"
                       />
                     </div>
-                    <div class="col-span-2" [id]="rowId + '-quantity-error'">
+                    <button
+                      type="button"
+                      class="mt-7 flex h-10 w-8 items-center justify-center rounded hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-black disabled:opacity-50"
+                      [attr.aria-label]="'Quitar ' + category.label + ', componente ' + (index + 1)"
+                      appTooltip="Quitar componente"
+                      (click)="removeComponent(index)"
+                      [disabled]="busy()"
+                    >
+                      <svg lucideTrash2 [size]="18"></svg>
+                    </button>
+                    <div class="col-span-3" [id]="rowId + '-quantity-error'">
                       @if (
                         component.controls.search.value.trim() &&
                         component.controls.quantity.touched &&
@@ -422,11 +415,3 @@
     </app-card>
   </div>
 </main>
-
-<footer class="w-full border-t border-black py-6">
-  <p id="quote-notice" class="mx-auto w-[calc(100%_-_2rem)] max-w-[68rem] text-sm">
-    La selección es aproximada y no verifica compatibilidad entre piezas. Los precios no incluyen
-    despacho y deben confirmarse en la tienda. La cantidad corresponde a unidades del producto,
-    incluidos kits o packs.
-  </p>
-</footer>
