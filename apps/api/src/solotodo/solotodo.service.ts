@@ -8,6 +8,7 @@ import {
   type ComponentType,
 } from './solotodo.constants.js';
 import { findBestMatch } from './solotodo.matcher.js';
+import { buildSearchQuery } from './solotodo.query.js';
 import type {
   SoloTodoProductEntry,
   SoloTodoSearchResponse,
@@ -31,7 +32,9 @@ export class SoloTodoService {
     const url = new URL(
       `https://publicapi.solotodo.com/categories/${categoryId}/browse/`,
     );
-    url.search = new URLSearchParams({ search }).toString();
+    url.search = new URLSearchParams({
+      search: buildSearchQuery(type, search),
+    }).toString();
 
     const signal = AbortSignal.timeout(10_000);
     let response: Response;
