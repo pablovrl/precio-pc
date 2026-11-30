@@ -7,10 +7,22 @@ import {
   SOLOTODO_CATEGORY_IDS,
   type ComponentType,
 } from './solotodo.constants.js';
-import type { SoloTodoSearchResponse } from './solotodo.types.js';
+import { findBestMatch } from './solotodo.matcher.js';
+import type {
+  SoloTodoProductEntry,
+  SoloTodoSearchResponse,
+} from './solotodo.types.js';
 
 @Injectable()
 export class SoloTodoService {
+  async findComponent(
+    type: ComponentType,
+    search: string,
+  ): Promise<SoloTodoProductEntry | null> {
+    const response = await this.searchComponents(type, search);
+    return findBestMatch(search, response);
+  }
+
   async searchComponents(
     type: ComponentType,
     search: string,
