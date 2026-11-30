@@ -35,7 +35,7 @@ export class QuotesService {
       components.every((component) => component.status === 'matched') &&
       subtotals.length === components.length;
 
-    const totals = complete ? sumSubtotals(subtotals) : null;
+    const totals = subtotals.length > 0 ? sumSubtotals(subtotals) : null;
 
     return {
       components,

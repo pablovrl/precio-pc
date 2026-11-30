@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { LucideTrash2 } from '@lucide/angular';
+import { LucideLoaderCircle, LucideTrash2 } from '@lucide/angular';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from './components/card/card';
 import { Input } from './components/input/input';
@@ -12,7 +12,15 @@ import type { ComponentType, QuoteResponse } from './features/quotes/models/quot
 
 @Component({
   selector: 'app-root',
-  imports: [Card, Input, QuantitySelector, Select, ReactiveFormsModule, LucideTrash2],
+  imports: [
+    Card,
+    Input,
+    QuantitySelector,
+    Select,
+    ReactiveFormsModule,
+    LucideTrash2,
+    LucideLoaderCircle,
+  ],
   host: { class: 'block' },
   templateUrl: './app.html',
 })

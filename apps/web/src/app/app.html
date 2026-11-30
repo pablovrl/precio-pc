@@ -22,9 +22,7 @@
           {{ componentCount }} {{ componentCount === 1 ? 'componente' : 'componentes' }}
         </span>
       </div>
-      <p class="text-xs text-black/55">
-        Completa solo las piezas que necesitas.
-      </p>
+      <p class="text-xs text-black/55">Completa solo las piezas que necesitas.</p>
 
       <form
         class="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-4"
@@ -133,11 +131,18 @@
             <p role="alert">Ingresa al menos un componente para cotizar.</p>
           }
           <button
-            class="w-full cursor-pointer rounded-lg border border-brand bg-brand px-4 py-3 font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand bg-brand px-4 py-3 font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-75"
             type="submit"
             [disabled]="loading()"
           >
-            {{ loading() ? 'Buscando componentes…' : 'Cotizar PC' }}
+            @if (loading()) {
+              <svg
+                lucideLoaderCircle
+                [size]="20"
+                class="animate-spin motion-reduce:animate-none"
+              ></svg>
+            }
+            {{ loading() ? 'Cotizando…' : 'Cotizar PC' }}
           </button>
           @if (error(); as message) {
             <p role="alert" class="text-sm">{{ message }}</p>
@@ -145,13 +150,23 @@
         </div>
       </form>
     </app-card>
-    <app-card class="min-h-80 content-start bg-brand! text-white" aria-labelledby="results-title">
+    <app-card
+      class="relative min-h-80 content-start bg-brand! text-white"
+      aria-labelledby="results-title"
+      [attr.aria-busy]="loading()"
+    >
       <h2 id="results-title" class="text-xl font-bold">Tu cotización</h2>
       <dl class="mt-2 grid gap-5">
         <div class="flex items-center justify-between gap-4">
-          <dt class="text-sm text-white/80">Componentes seleccionados</dt>
+          <dt class="text-sm text-white/80">Componentes encontrados</dt>
           <dd class="font-semibold text-white/80">
-            @if (quote(); as result) {
+            @if (loading()) {
+              <span
+                class="block h-5 w-12 animate-pulse rounded bg-white/20 motion-reduce:animate-none"
+                aria-hidden="true"
+              ></span>
+              <span class="sr-only">Cargando</span>
+            } @else if (quote(); as result) {
               {{ matchedCount }} / {{ result.components.length }}
             } @else {
               —
@@ -159,15 +174,35 @@
           </dd>
         </div>
         <div class="flex items-center justify-between gap-4 border-t border-white/25 pt-5">
-          <dt class="text-sm text-white/80">Precio normal</dt>
+          <dt class="text-sm text-white/80">
+            {{ quote() && !quote()?.complete ? 'Total parcial normal' : 'Precio normal' }}
+          </dt>
           <dd class="font-semibold text-white/80">
-            {{ formatPrice(quote()?.totals?.normalPrice) }}
+            @if (loading()) {
+              <span
+                class="block h-6 w-28 animate-pulse rounded bg-white/20 motion-reduce:animate-none"
+                aria-hidden="true"
+              ></span>
+              <span class="sr-only">Cargando</span>
+            } @else {
+              {{ formatPrice(quote()?.totals?.normalPrice) }}
+            }
           </dd>
         </div>
         <div class="flex items-center justify-between gap-4">
-          <dt class="font-semibold">Precio oferta</dt>
+          <dt class="font-semibold">
+            {{ quote() && !quote()?.complete ? 'Total parcial oferta' : 'Precio oferta' }}
+          </dt>
           <dd class="text-4xl font-extrabold text-white sm:text-5xl">
-            {{ formatPrice(quote()?.totals?.offerPrice) }}
+            @if (loading()) {
+              <span
+                class="block h-10 w-36 animate-pulse rounded-lg bg-white/20 motion-reduce:animate-none sm:h-12 sm:w-48"
+                aria-hidden="true"
+              ></span>
+              <span class="sr-only">Cargando</span>
+            } @else {
+              {{ formatPrice(quote()?.totals?.offerPrice) }}
+            }
           </dd>
         </div>
       </dl>
@@ -178,8 +213,8 @@
       } @else if (quote(); as result) {
         @if (!result.complete) {
           <p class="rounded-lg border border-white/30 p-3 text-sm" role="status">
-            Cotización incompleta: hay componentes sin coincidencia o sin precio en CLP. No podemos
-            calcular el total completo.
+            Cotización incompleta: hay componentes sin coincidencia o sin precio en CLP.
+            El total mostrado suma únicamente los componentes con precio disponible.
           </p>
         }
         <details class="mt-2 border-t border-white/25 pt-4">
