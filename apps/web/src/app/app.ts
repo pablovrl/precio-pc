@@ -1,12 +1,24 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { LucideLoaderCircle, LucideTrash2 } from '@lucide/angular';
+import {
+  LucideLoaderCircle,
+  LucideTrash2,
+  LucideCpu,
+  LucideGpu,
+  LucideMemoryStick,
+  LucideCircuitBoard,
+  LucideHardDrive,
+  LucideDatabase,
+  LucidePcCase,
+  LucidePlugZap,
+  LucideSnowflake,
+  LucideFan,
+} from '@lucide/angular';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from './components/card/card';
 import { Input } from './components/input/input';
 import { QuantitySelector } from './components/quantity-selector/quantity-selector';
-import { Select } from './components/select/select';
 import { QuotesApi } from './features/quotes/services/quotes-api';
 import type { ComponentType, QuoteResponse } from './features/quotes/models/quote';
 
@@ -16,10 +28,19 @@ import type { ComponentType, QuoteResponse } from './features/quotes/models/quot
     Card,
     Input,
     QuantitySelector,
-    Select,
     ReactiveFormsModule,
     LucideTrash2,
     LucideLoaderCircle,
+    LucideCpu,
+    LucideGpu,
+    LucideMemoryStick,
+    LucideCircuitBoard,
+    LucideHardDrive,
+    LucideDatabase,
+    LucidePcCase,
+    LucidePlugZap,
+    LucideSnowflake,
+    LucideFan,
   ],
   host: { class: 'block' },
   templateUrl: './app.html',
@@ -45,20 +66,8 @@ export class App {
     { type: 'case_fan', label: 'Ventiladores', example: 'Arctic P12 120mm' },
   ] as const;
 
-  protected readonly categoryOptions = this.categories.map(({ type, label }) => ({
-    value: type,
-    label,
-  }));
-
-  protected readonly components = new FormArray(
-    // Temporary values for manually trying the quotation flow.
-    [
-      this.createComponent('cpu', 'AMD Ryzen 5 7600'),
-      this.createComponent('gpu', 'Gigabyte GeForce RTX 5060'),
-      this.createComponent('motherboard', 'MSI B650'),
-      this.createComponent('ram', 'Kingston Fury Beast 16GB DDR5'),
-    ],
-  );
+  protected readonly selectedCategory = signal<ComponentType>('cpu');
+  protected readonly components = new FormArray([this.createComponent('cpu')]);
   protected readonly form = new FormGroup({ components: this.components });
   protected readonly submitted = signal(false);
   protected readonly loading = signal(false);
@@ -132,7 +141,27 @@ export class App {
     if (this.busy() || this.components.length >= 30) {
       return;
     }
-    this.components.push(this.createComponent('ram'));
+    this.components.push(this.createComponent(this.selectedCategory()));
+  }
+
+  protected selectCategory(type: ComponentType): void {
+    if (this.busy()) {
+      return;
+    }
+    this.selectedCategory.set(type);
+    if (
+      this.components.length < 30 &&
+      !this.components.controls.some((component) => component.controls.type.value === type)
+    ) {
+      this.components.push(this.createComponent(type));
+    }
+  }
+
+  protected categoryCount(type: ComponentType): number {
+    return this.components.controls.filter(
+      (component) =>
+        component.controls.type.value === type && component.controls.search.value.trim(),
+    ).length;
   }
 
   protected removeComponent(index: number): void {
@@ -169,6 +198,10 @@ export class App {
       component.controls.search.value.trim(),
     );
     if (!activeComponents.length || activeComponents.some((component) => component.invalid)) {
+      const invalidComponent = activeComponents.find((component) => component.invalid);
+      if (invalidComponent) {
+        this.selectedCategory.set(invalidComponent.controls.type.value);
+      }
       return;
     }
     const request = {
@@ -240,6 +273,7 @@ export class App {
             );
           }
           this.mode.set('components');
+          this.selectedCategory.set(result.components[0].type);
           this.submitted.set(false);
           this.form.markAsPristine();
           this.form.markAsUntouched();
