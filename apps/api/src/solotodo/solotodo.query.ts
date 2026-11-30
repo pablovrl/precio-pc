@@ -1,4 +1,5 @@
 import type { ComponentType } from './solotodo.constants.js';
+import { extractGpuAttributes } from './matching/gpu-matcher.js';
 
 const frequency = /\b\d+(?:[.,]\d+)?\s*(?:mhz|ghz|mt\s*\/?\s*s)\b/gi;
 const lighting = /\b(?:argb|rgb)\b/gi;
@@ -35,6 +36,21 @@ const categoryPatterns: Record<ComponentType, readonly RegExp[]> = {
 };
 
 export function buildSearchQuery(type: ComponentType, search: string): string {
+  if (type === 'gpu') {
+    const gpu = extractGpuAttributes(search);
+    if (gpu.family && gpu.model) {
+      const variant =
+        gpu.variant === 'base'
+          ? ''
+          : gpu.variant === 'tisuper'
+            ? 'ti super'
+            : gpu.variant;
+      return [gpu.family, gpu.model, variant]
+        .filter(Boolean)
+        .join(' ')
+        .toUpperCase();
+    }
+  }
   let query = search;
   for (const pattern of categoryPatterns[type]) {
     query = query.replace(pattern, ' ');

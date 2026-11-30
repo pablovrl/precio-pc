@@ -48,6 +48,7 @@ export interface SoloTodoProduct {
   name: string;
   category_id: number;
   picture_url: string;
+  brand?: { name: string };
   specs?: SoloTodoProductSpecs | null;
 }
 
