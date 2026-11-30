@@ -25,7 +25,6 @@ The quotation API is implemented; the frontend application is in its initial set
 - **Tailwind CSS** — Frontend styling
 - **TypeScript** — Static typing
 - **Zod** — Request validation
-- **Decimal.js** — Decimal price calculations
 
 ## Project Structure
 

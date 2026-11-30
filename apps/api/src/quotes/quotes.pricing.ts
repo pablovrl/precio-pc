@@ -1,40 +1,63 @@
-import { Decimal } from 'decimal.js';
 import type { QuotePrices } from './quotes.types.js';
 
-// Prices are serialized as decimal strings, never floating-point numbers.
+function parseClpPrice(value: string): number | null {
+  // Accept whole pesos, including the API's decimal notation ("127990.0").
+  if (!/^\d+(?:\.0+)?$/.test(value)) {
+    return null;
+  }
+  const price = Number(value);
+  return Number.isSafeInteger(price) ? price : null;
+}
+
+function serializePrices(
+  normalPrice: number,
+  offerPrice: number,
+): QuotePrices | null {
+  if (
+    !Number.isSafeInteger(normalPrice) ||
+    !Number.isSafeInteger(offerPrice) ||
+    normalPrice < 0 ||
+    offerPrice < 0
+  ) {
+    return null;
+  }
+  return {
+    normalPrice: String(normalPrice),
+    offerPrice: String(offerPrice),
+  };
+}
+
 export function calculateSubtotals(
   prices: QuotePrices,
   quantity: number,
 ): QuotePrices | null {
-  try {
-    const normalPrice = new Decimal(prices.normalPrice);
-    const offerPrice = new Decimal(prices.offerPrice);
-    if (
-      !normalPrice.isFinite() ||
-      !offerPrice.isFinite() ||
-      normalPrice.isNegative() ||
-      offerPrice.isNegative()
-    ) {
-      return null;
-    }
-    return {
-      normalPrice: normalPrice.times(quantity).toFixed(),
-      offerPrice: offerPrice.times(quantity).toFixed(),
-    };
-  } catch {
+  const normalPrice = parseClpPrice(prices.normalPrice);
+  const offerPrice = parseClpPrice(prices.offerPrice);
+  if (
+    normalPrice === null ||
+    offerPrice === null ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1
+  ) {
     return null;
   }
+  return serializePrices(normalPrice * quantity, offerPrice * quantity);
 }
 
-export function sumSubtotals(subtotals: QuotePrices[]): QuotePrices {
-  let normalPrice = new Decimal(0);
-  let offerPrice = new Decimal(0);
+export function sumSubtotals(subtotals: QuotePrices[]): QuotePrices | null {
+  let normalPrice = 0;
+  let offerPrice = 0;
   for (const subtotal of subtotals) {
-    normalPrice = normalPrice.plus(subtotal.normalPrice);
-    offerPrice = offerPrice.plus(subtotal.offerPrice);
+    const normal = parseClpPrice(subtotal.normalPrice);
+    const offer = parseClpPrice(subtotal.offerPrice);
+    if (normal === null || offer === null) {
+      return null;
+    }
+    normalPrice += normal;
+    offerPrice += offer;
+    if (!Number.isSafeInteger(normalPrice) || !Number.isSafeInteger(offerPrice)) {
+      return null;
+    }
   }
-  return {
-    normalPrice: normalPrice.toFixed(),
-    offerPrice: offerPrice.toFixed(),
-  };
+  return serializePrices(normalPrice, offerPrice);
 }
