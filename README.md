@@ -59,7 +59,7 @@ cp .env.example .env
 ```
 
 Set `OPENAI_API_KEY` to your OpenAI API key and `OPENAI_MODEL` to the
-model to use (the template suggests `gpt-4.1-mini`). The backend loads `.env`
+model to use (the default is `gpt-6-luna`). The backend loads `.env`
 through `@nestjs/config`; existing environment variables take precedence.
 Restart the backend after changing these values.
 
@@ -67,9 +67,7 @@ Keep the key on the server only: never add it to Angular configuration or
 commit it to Git. Local `.env` files are ignored; `.env.example` contains no
 credentials.
 
-The OpenAI SDK and environment loading are configured. Component extraction
-and the text-input endpoint are not implemented yet. The existing quotation
-flow does not require an OpenAI key.
+The existing quotation flow does not require an OpenAI key.
 
 To build the backend, run from `apps/api`:
 
