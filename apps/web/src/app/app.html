@@ -103,7 +103,8 @@
                 @let count = categoryCount(category.type);
                 <button
                   type="button"
-                  class="group relative flex min-h-12 min-w-0 items-center justify-center rounded-lg border border-brand/30 p-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+                  class="relative flex min-h-12 min-w-0 items-center justify-center rounded-lg border border-brand/30 p-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+                  [appTooltip]="category.label"
                   [class.bg-brand]="selectedCategory() === category.type"
                   [class.text-white]="selectedCategory() === category.type"
                   [class.bg-brand/10]="selectedCategory() !== category.type && count > 0"
@@ -148,11 +149,6 @@
                       }
                     }
                   </span>
-                  <span
-                    class="pointer-events-none absolute top-full z-10 mt-1 hidden w-max max-w-40 rounded bg-black px-2 py-1 text-center text-xs font-normal text-white group-hover:block group-focus-visible:block"
-                    aria-hidden="true"
-                    >{{ category.label }}</span
-                  >
                   @if (count > 0) {
                     <span
                       class="absolute top-0.5 right-1 text-[10px] tabular-nums"

@@ -19,6 +19,7 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } fr
 import { Card } from './components/card/card';
 import { Input } from './components/input/input';
 import { QuantitySelector } from './components/quantity-selector/quantity-selector';
+import { Tooltip } from './components/tooltip';
 import { QuotesApi } from './features/quotes/services/quotes-api';
 import type { ComponentType, QuoteResponse } from './features/quotes/models/quote';
 
@@ -28,6 +29,7 @@ import type { ComponentType, QuoteResponse } from './features/quotes/models/quot
     Card,
     Input,
     QuantitySelector,
+    Tooltip,
     ReactiveFormsModule,
     LucideTrash2,
     LucideLoaderCircle,
