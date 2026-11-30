@@ -14,6 +14,7 @@ export interface QuoteComponentResult {
     id: number;
     name: string;
     imageUrl: string;
+    url: string;
   } | null;
   prices: QuotePrices | null;
   subtotals: QuotePrices | null;

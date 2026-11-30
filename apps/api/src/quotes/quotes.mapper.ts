@@ -31,6 +31,7 @@ export function mapQuoteComponent(
           id: selected.product.id,
           name: selected.product.name,
           imageUrl: selected.product.picture_url,
+          url: `https://www.solotodo.cl/products/${selected.product.id}`,
         }
       : null,
     prices: subtotals ? prices : null,

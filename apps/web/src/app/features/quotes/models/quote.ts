@@ -40,6 +40,7 @@ export interface QuoteComponentResult extends QuoteComponentRequest {
     id: number;
     name: string;
     imageUrl: string;
+    url: string;
   } | null;
   prices: QuotePrices | null;
   subtotals: QuotePrices | null;

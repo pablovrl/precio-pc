@@ -309,7 +309,15 @@
                 </p>
                 <p class="text-xs text-white/75">Buscaste: {{ component.search }}</p>
                 @if (component.product; as product) {
-                  <p class="text-sm font-semibold">{{ product.name }}</p>
+                  <a
+                    class="rounded text-sm font-semibold underline underline-offset-4 hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    [href]="product.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ product.name }}
+                    <span class="sr-only"> (abre en una nueva pestaña en SoloTodo)</span>
+                  </a>
                   @if (component.prices; as prices) {
                     <dl class="grid grid-cols-2 gap-3 text-sm">
                       <div>
