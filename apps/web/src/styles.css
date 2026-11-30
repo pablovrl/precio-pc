@@ -1,3 +1,14 @@
-/* You can add global styles to this file, and also import other style files */
-
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', sans-serif;
+  --color-brand: #6b54bd;
+  --color-secondary: #00e5aa;
+}
+
+@layer base {
+  body {
+    background-color: rgb(250, 249, 246);
+  }
+}

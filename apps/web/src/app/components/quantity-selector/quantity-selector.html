@@ -1,0 +1,28 @@
+<div
+  class="flex min-h-10 items-center rounded-lg border border-black/25"
+  role="group"
+  [attr.aria-labelledby]="labelId()"
+  [attr.aria-describedby]="describedBy()"
+>
+  <button
+    class="flex min-h-10 min-w-8 items-center justify-center rounded-l-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-30"
+    type="button"
+    aria-label="Disminuir cantidad"
+    [disabled]="control().disabled || control().value <= min()"
+    (click)="changeQuantity(-1)"
+  >
+    <svg lucideMinus [size]="16"></svg>
+  </button>
+  <output class="min-w-6 flex-1 text-center text-sm tabular-nums" aria-live="polite">
+    {{ control().value }}
+  </output>
+  <button
+    class="flex min-h-10 min-w-8 items-center justify-center rounded-r-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-30"
+    type="button"
+    aria-label="Aumentar cantidad"
+    [disabled]="control().disabled || control().value >= max()"
+    (click)="changeQuantity(1)"
+  >
+    <svg lucidePlus [size]="16"></svg>
+  </button>
+</div>
