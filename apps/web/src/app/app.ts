@@ -1,10 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { LucideTrash2 } from '@lucide/angular';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from './components/card/card';
 import { Input } from './components/input/input';
 import { QuantitySelector } from './components/quantity-selector/quantity-selector';
 import { Select } from './components/select/select';
+import { QuotesApi } from './features/quotes/services/quotes-api';
+import type { ComponentType, QuoteResponse } from './features/quotes/models/quote';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +17,13 @@ import { Select } from './components/select/select';
   templateUrl: './app.html',
 })
 export class App {
+  private readonly quotesApi = inject(QuotesApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly currencyFormatter = new Intl.NumberFormat('es-CL', {
+    style: 'currency',
+    currency: 'CLP',
+    maximumFractionDigits: 0,
+  });
   protected readonly categories = [
     { type: 'cpu', label: 'Procesador (CPU)', example: 'Ryzen 5 7600' },
     { type: 'gpu', label: 'Tarjeta de video (GPU)', example: 'RTX 4060' },
@@ -32,16 +43,44 @@ export class App {
   }));
 
   protected readonly components = new FormArray(
-    ['cpu', 'gpu', 'motherboard'].map((type) => this.createComponent(type)),
+    // Temporary values for manually trying the quotation flow.
+    [
+      this.createComponent('cpu', 'AMD Ryzen 5 7600'),
+      this.createComponent('gpu', 'Gigabyte GeForce RTX 5060'),
+      this.createComponent('motherboard', 'MSI B650'),
+      this.createComponent('ram', 'Kingston Fury Beast 16GB DDR5'),
+    ],
   );
   protected readonly form = new FormGroup({ components: this.components });
   protected readonly submitted = signal(false);
-  protected readonly ready = signal(false);
+  protected readonly loading = signal(false);
+  protected readonly quote = signal<QuoteResponse | null>(null);
+  protected readonly error = signal<string | null>(null);
 
-  private createComponent(type: string) {
+  constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.quote.set(null);
+      this.error.set(null);
+    });
+  }
+
+  protected formatPrice(price: string | undefined): string {
+    return price === undefined ? '—' : this.currencyFormatter.format(Number(price));
+  }
+
+  protected get matchedCount(): number {
+    return (
+      this.quote()?.components.filter((component) => component.status === 'matched').length ?? 0
+    );
+  }
+
+  private createComponent(type: ComponentType, search = '') {
     return new FormGroup({
-      type: new FormControl(type, { nonNullable: true, validators: [Validators.required] }),
-      search: new FormControl('', {
+      type: new FormControl<ComponentType>(type, {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      search: new FormControl(search, {
         nonNullable: true,
         validators: [Validators.maxLength(200)],
       }),
@@ -58,16 +97,17 @@ export class App {
   }
 
   protected addComponent(): void {
-    if (this.components.length >= 30) {
+    if (this.loading() || this.components.length >= 30) {
       return;
     }
     this.components.push(this.createComponent('ram'));
-    this.ready.set(false);
   }
 
   protected removeComponent(index: number): void {
+    if (this.loading()) {
+      return;
+    }
     this.components.removeAt(index);
-    this.ready.set(false);
   }
 
   protected categoryFor(type: string) {
@@ -84,8 +124,10 @@ export class App {
   }
 
   protected submit(): void {
+    if (this.loading()) {
+      return;
+    }
     this.submitted.set(true);
-    this.ready.set(false);
     this.form.markAllAsTouched();
     const activeComponents = this.components.controls.filter((component) =>
       component.controls.search.value.trim(),
@@ -93,6 +135,31 @@ export class App {
     if (!activeComponents.length || activeComponents.some((component) => component.invalid)) {
       return;
     }
-    this.ready.set(true);
+    const request = {
+      components: activeComponents.map((component) => {
+        const value = component.getRawValue();
+        return { ...value, search: value.search.trim() };
+      }),
+    };
+    this.error.set(null);
+    this.quote.set(null);
+    this.loading.set(true);
+    this.form.disable({ emitEvent: false });
+    this.quotesApi
+      .create(request)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.loading.set(false);
+          this.form.enable({ emitEvent: false });
+        }),
+      )
+      .subscribe({
+        next: (quote) => this.quote.set(quote),
+        error: () =>
+          this.error.set(
+            'No pudimos obtener la cotización. Verifica que el backend esté disponible e inténtalo nuevamente.',
+          ),
+      });
   }
 }
