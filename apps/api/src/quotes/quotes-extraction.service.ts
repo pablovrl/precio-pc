@@ -22,8 +22,10 @@ Return only explicitly mentioned components; do not recommend or fill in missing
 Use only these categories: cpu, gpu, ram, motherboard, hdd, ssd, case, psu, cpu_cooler, and case_fan.
 
 Keep search concise and suitable for finding the product on SoloTodo:
-- Prioritize the brand, exact model, and manufacturer part number when provided.
-- Retain capacity, memory generation, wattage, or other specifications needed to distinguish product variants.
+- Prioritize the brand and recognizable product model or product line.
+- Omit manufacturer part numbers and SKU codes when the brand, product line, and stated specifications are sufficient to describe the product. Keep a code only when it is the only available model identifier.
+- For example, use "Kingston Fury Beast DDR5 16GB 5600MHz" instead of "Kingston Fury Beast DDR5 16GB 5600MHz KF556C36BBE-16".
+- Retain capacity, memory generation, memory speed, wattage, or other specifications needed to distinguish product variants.
 - Omit marketing descriptions and secondary specifications such as port counts, clock speeds, and included fans when an exact model is available.
 - If no exact model is provided, preserve the explicitly stated specifications needed to search for the component.
 - Never add unspecified features or change model identifiers.
