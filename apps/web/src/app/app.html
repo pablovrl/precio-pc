@@ -10,7 +10,7 @@
 
   <div class="grid items-start gap-6 min-[56rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)]">
     <app-card
-      class="h-[min(36rem,70dvh)] grid-rows-[auto_auto_minmax(0,1fr)]"
+      class="h-[min(48rem,85dvh)] grid-rows-[auto_auto_minmax(0,1fr)]"
       aria-labelledby="form-title"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -177,7 +177,7 @@
                   @let category = categoryFor(component.controls.type.value);
                   @let rowId = 'component-' + index;
                   <div
-                    class="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] items-start gap-x-3 gap-y-2 border-b border-black/15 pb-4 last:border-0"
+                    class="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] items-start gap-x-3 gap-y-2 border-b border-black/15 last:border-0"
                     [formGroupName]="index"
                   >
                     <div class="col-span-2 flex items-center gap-3">
@@ -248,7 +248,7 @@
             </div>
             <button
               type="button"
-              class="mt-3 w-full rounded-lg border border-secondary px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:opacity-50"
+              class="w-full rounded-lg border border-secondary px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:opacity-50"
               [disabled]="busy() || components.length >= 30"
               (click)="addComponent()"
             >
