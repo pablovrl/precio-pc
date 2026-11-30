@@ -20,7 +20,7 @@ export class SoloTodoService {
     search: string,
   ): Promise<SoloTodoProductEntry | null> {
     const response = await this.searchComponents(type, search);
-    return findBestMatch(search, response);
+    return findBestMatch(type, search, response);
   }
 
   async searchComponents(
