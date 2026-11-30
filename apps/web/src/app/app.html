@@ -33,7 +33,7 @@
           class="rounded-md px-3 py-2 text-sm font-semibold text-brand focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
           [class.bg-white]="mode() === 'components'"
           [attr.aria-pressed]="mode() === 'components'"
-          [disabled]="loading()"
+          [disabled]="busy()"
           (click)="setMode('components')"
         >
           Por piezas
@@ -43,7 +43,7 @@
           class="rounded-md px-3 py-2 text-sm font-semibold text-brand focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
           [class.bg-white]="mode() === 'description'"
           [attr.aria-pressed]="mode() === 'description'"
-          [disabled]="loading()"
+          [disabled]="busy()"
           (click)="setMode('description')"
         >
           Texto libre
@@ -54,7 +54,7 @@
         class="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-4"
         [formGroup]="form"
         (ngSubmit)="submit()"
-        [attr.aria-busy]="loading()"
+        [attr.aria-busy]="busy()"
         aria-describedby="quote-notice"
         novalidate
       >
@@ -74,15 +74,26 @@
                 maxlength="3000"
                 class="w-full resize-y rounded-lg border border-brand/30 p-3 text-sm placeholder:text-black/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-brand"
                 placeholder="Ej.: Ryzen 5 7600, una RTX 5060, 32 GB de RAM DDR5 y un SSD de 1 TB."
-                aria-describedby="description-help"
+                aria-describedby="description-help description-error"
+                [attr.aria-invalid]="
+                  submitted() && (!description.value.trim() || description.invalid)
+                "
               ></textarea>
               <p id="description-help" class="text-xs text-black/55">
-                La cotización por descripción estará disponible próximamente. Por ahora puedes
-                cotizar por componente.
+                Usaremos IA para identificar las piezas. Podrás revisarlas y corregirlas antes de
+                cotizar. La lista obtenida reemplazará los componentes actuales.
               </p>
+              @if (submitted() && (!description.value.trim() || description.invalid)) {
+                <p id="description-error" class="text-sm" role="alert">
+                  Ingresa una descripción de entre 1 y 3000 caracteres.
+                </p>
+              }
             </div>
           }
           <div [hidden]="mode() !== 'components'">
+            @if (extractionNotice(); as notice) {
+              <p class="mb-3 rounded-lg bg-brand/10 p-3 text-sm" role="status">{{ notice }}</p>
+            }
             <div class="relative grid gap-3" formArrayName="components">
               @for (component of components.controls; track component; let index = $index) {
                 @let category = categoryFor(component.controls.type.value);
@@ -106,7 +117,7 @@
                       class="shrink-0 rounded p-2 text-sm underline focus-visible:outline-2 focus-visible:outline-black"
                       [attr.aria-label]="'Quitar ' + category.label + ', componente ' + (index + 1)"
                       (click)="removeComponent(index)"
-                      [disabled]="loading()"
+                      [disabled]="busy()"
                     >
                       <svg lucideTrash2 [size]="18"></svg>
                     </button>
@@ -162,12 +173,22 @@
               <p class="text-sm">Agrega un componente para comenzar.</p>
             }
           </div>
+          @if (warnings().length) {
+            <div class="mt-3 rounded-lg border border-brand/30 p-3 text-sm" role="status">
+              <p class="font-semibold">Observaciones de la extracción</p>
+              <ul class="mt-2 list-disc space-y-1 pl-5">
+                @for (warning of warnings(); track $index) {
+                  <li>{{ warning }}</li>
+                }
+              </ul>
+            </div>
+          }
         </div>
         <div class="grid gap-3 border-t border-brand/30 pt-4">
           <button
             type="button"
             class="w-full rounded-lg border border-secondary px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:opacity-50"
-            [disabled]="loading() || components.length >= 30"
+            [disabled]="busy() || components.length >= 30"
             (click)="addComponent()"
             [hidden]="mode() !== 'components'"
           >
@@ -176,22 +197,30 @@
           @if (mode() === 'components' && components.length >= 30) {
             <p class="text-sm">Puedes agregar hasta 30 componentes.</p>
           }
-          @if (submitted() && !hasComponents) {
+          @if (mode() === 'components' && submitted() && !hasComponents) {
             <p role="alert">Ingresa al menos un componente para cotizar.</p>
           }
           <button
             class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand bg-brand px-4 py-3 font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-75"
             type="submit"
-            [disabled]="loading() || mode() === 'description'"
+            [disabled]="busy()"
           >
-            @if (loading()) {
+            @if (busy()) {
               <svg
                 lucideLoaderCircle
                 [size]="20"
                 class="animate-spin motion-reduce:animate-none"
               ></svg>
             }
-            {{ loading() ? 'Cotizando…' : 'Cotizar PC' }}
+            {{
+              extracting()
+                ? 'Analizando…'
+                : loading()
+                  ? 'Cotizando…'
+                  : mode() === 'description'
+                    ? 'Obtener componentes'
+                    : 'Cotizar PC'
+            }}
           </button>
           @if (error(); as message) {
             <p role="alert" class="text-sm">{{ message }}</p>

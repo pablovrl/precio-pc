@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { LucideLoaderCircle, LucideTrash2 } from '@lucide/angular';
@@ -62,16 +62,20 @@ export class App {
   protected readonly form = new FormGroup({ components: this.components });
   protected readonly submitted = signal(false);
   protected readonly loading = signal(false);
+  protected readonly extracting = signal(false);
+  protected readonly busy = computed(() => this.loading() || this.extracting());
+  protected readonly warnings = signal<string[]>([]);
+  protected readonly extractionNotice = signal<string | null>(null);
   protected readonly quote = signal<QuoteResponse | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly mode = signal<'components' | 'description'>('components');
   protected readonly description = new FormControl('', {
     nonNullable: true,
-    validators: [Validators.maxLength(3000)],
+    validators: [Validators.required, Validators.maxLength(3000)],
   });
 
   protected setMode(mode: 'components' | 'description'): void {
-    if (this.loading()) {
+    if (this.busy()) {
       return;
     }
     this.mode.set(mode);
@@ -85,6 +89,11 @@ export class App {
       this.quote.set(null);
       this.error.set(null);
     });
+    this.description.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.error.set(null);
+      this.warnings.set([]);
+      this.extractionNotice.set(null);
+    });
   }
 
   protected formatPrice(price: string | undefined): string {
@@ -97,7 +106,7 @@ export class App {
     );
   }
 
-  private createComponent(type: ComponentType, search = '') {
+  private createComponent(type: ComponentType, search = '', quantity = 1) {
     return new FormGroup({
       type: new FormControl<ComponentType>(type, {
         nonNullable: true,
@@ -107,7 +116,7 @@ export class App {
         nonNullable: true,
         validators: [Validators.maxLength(200)],
       }),
-      quantity: new FormControl(1, {
+      quantity: new FormControl(quantity, {
         nonNullable: true,
         validators: [
           Validators.required,
@@ -120,14 +129,14 @@ export class App {
   }
 
   protected addComponent(): void {
-    if (this.loading() || this.components.length >= 30) {
+    if (this.busy() || this.components.length >= 30) {
       return;
     }
     this.components.push(this.createComponent('ram'));
   }
 
   protected removeComponent(index: number): void {
-    if (this.loading()) {
+    if (this.busy()) {
       return;
     }
     this.components.removeAt(index);
@@ -147,7 +156,11 @@ export class App {
   }
 
   protected submit(): void {
-    if (this.loading() || this.mode() === 'description') {
+    if (this.busy()) {
+      return;
+    }
+    if (this.mode() === 'description') {
+      this.extractComponents();
       return;
     }
     this.submitted.set(true);
@@ -182,6 +195,59 @@ export class App {
         error: () =>
           this.error.set(
             'No pudimos obtener la cotización. Verifica que el backend esté disponible e inténtalo nuevamente.',
+          ),
+      });
+  }
+
+  private extractComponents(): void {
+    this.submitted.set(true);
+    this.description.markAsTouched();
+    const description = this.description.value.trim();
+    if (!description || this.description.invalid) {
+      return;
+    }
+    this.error.set(null);
+    this.quote.set(null);
+    this.warnings.set([]);
+    this.extractionNotice.set(null);
+    this.extracting.set(true);
+    this.description.disable({ emitEvent: false });
+    this.form.disable({ emitEvent: false });
+    this.quotesApi
+      .extract({ description })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.extracting.set(false);
+          this.description.enable({ emitEvent: false });
+          this.form.enable({ emitEvent: false });
+        }),
+      )
+      .subscribe({
+        next: (result) => {
+          this.warnings.set(result.warnings);
+          if (!result.components.length) {
+            this.error.set(
+              'No encontramos componentes en el texto. Agrega modelos o características e inténtalo nuevamente.',
+            );
+            return;
+          }
+          this.components.clear({ emitEvent: false });
+          for (const component of result.components) {
+            this.components.push(
+              this.createComponent(component.type, component.search, component.quantity),
+              { emitEvent: false },
+            );
+          }
+          this.mode.set('components');
+          this.submitted.set(false);
+          this.form.markAsPristine();
+          this.form.markAsUntouched();
+          this.extractionNotice.set('Revisa los componentes y sus cantidades antes de cotizar.');
+        },
+        error: () =>
+          this.error.set(
+            'No pudimos obtener los componentes. Inténtalo nuevamente o ingrésalos en Por piezas.',
           ),
       });
   }

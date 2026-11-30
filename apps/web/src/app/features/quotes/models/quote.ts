@@ -20,6 +20,15 @@ export interface CreateQuoteRequest {
   components: QuoteComponentRequest[];
 }
 
+export interface ExtractQuoteRequest {
+  description: string;
+}
+
+export interface ExtractQuoteResponse {
+  components: QuoteComponentRequest[];
+  warnings: string[];
+}
+
 export interface QuotePrices {
   normalPrice: string;
   offerPrice: string;
