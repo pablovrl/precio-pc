@@ -64,6 +64,21 @@ export class App {
   protected readonly loading = signal(false);
   protected readonly quote = signal<QuoteResponse | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly mode = signal<'components' | 'description'>('components');
+  protected readonly description = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.maxLength(3000)],
+  });
+
+  protected setMode(mode: 'components' | 'description'): void {
+    if (this.loading()) {
+      return;
+    }
+    this.mode.set(mode);
+    this.quote.set(null);
+    this.error.set(null);
+    this.submitted.set(false);
+  }
 
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -132,7 +147,7 @@ export class App {
   }
 
   protected submit(): void {
-    if (this.loading()) {
+    if (this.loading() || this.mode() === 'description') {
       return;
     }
     this.submitted.set(true);
