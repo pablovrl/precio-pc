@@ -12,3 +12,5 @@ export const SOLOTODO_CATEGORY_IDS = {
 } as const;
 
 export type ComponentType = keyof typeof SOLOTODO_CATEGORY_IDS;
+
+export const SOLOTODO_CLP_CURRENCY_ID = 1;

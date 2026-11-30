@@ -1,5 +1,10 @@
 import type { ComponentType } from '../solotodo/solotodo.constants.js';
 
+export interface QuotePrices {
+  normalPrice: string;
+  offerPrice: string;
+}
+
 export interface QuoteComponentResult {
   type: ComponentType;
   search: string;
@@ -10,13 +15,12 @@ export interface QuoteComponentResult {
     name: string;
     imageUrl: string;
   } | null;
-  prices: {
-    currencyId: number;
-    normalPrice: string;
-    offerPrice: string;
-  }[];
+  prices: QuotePrices | null;
+  subtotals: QuotePrices | null;
 }
 
 export interface QuoteResponse {
   components: QuoteComponentResult[];
+  complete: boolean;
+  totals: QuotePrices | null;
 }
